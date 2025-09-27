@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyBuddy - Pomodoro Timer</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .animate-bounce-slow {
+                animation: bounce-slow 2s infinite;
+            }
+            @keyframes bounce-slow {
+                0%,
+                100% {
+                    transform: translateY(-5%);
+                    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+                }
+                50% {
+                    transform: translateY(0);
+                    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+                }
+            }
+            .group-hover\:.animate-spin-slow {
+                 animation: spin-slow 1.5s ease-in-out;
+            }
+             @keyframes spin-slow {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .animate-fade-in-up {
+                animation: fade-in-up 0.5s ease-in-out;
+            }
+            @keyframes fade-in-up {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .animate-ping-once {
+                animation: ping 1s cubic-bezier(0, 0, 0.2, 1);
+            }
+
+            /* Candle Timer Styles */
+            .candle {
+                width: 80px;
+                height: 250px;
+                background: linear-gradient(to right, #f7f6f8 0%, #edeaf0 50%, #f7f6f8 100%);
+                border-radius: 10px 10px 0 0;
+                position: relative;
+                margin: 0 auto;
+                box-shadow: 0 0 15px rgba(191, 140, 242, 0.3), inset 2px 0 5px rgba(0, 0, 0, 0.1), inset -2px 0 5px rgba(255, 255, 255, 0.5);
+            }
+            .candle::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90px;
+                height: 15px;
+                background-color: #f7f6f8;
+                border-radius: 50%;
+                border: 4px solid #bf8cf2;
+            }
+            .wick {
+                position: absolute;
+                top: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 6px;
+                height: 12px;
+                background-color: #4a2e0a;
+                z-index: 2;
+            }
+            .flame-wrapper {
+                position: absolute;
+                top: -65px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 50px;
+                height: 70px;
+                filter: blur(1px);
+                animation: burn-down-flame var(--animation-duration) linear forwards;
+            }
+            .flame {
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                width: 30px;
+                height: 45px;
+                background: radial-gradient(circle at 50% 100%, #ffedd5, #fca5a5, transparent);
+                border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+                animation: flicker 1.2s infinite ease-in-out;
+                transform-origin: bottom center;
+                z-index: 1;
+            }
+            .flame-glow {
+                position: absolute;
+                width: 60px;
+                height: 80px;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                background: radial-gradient(circle, rgba(252, 165, 165, 0.4), transparent 65%);
+                border-radius: 50%;
+                animation: glow-pulse 2.5s infinite alternate ease-in-out;
+            }
+            @keyframes flicker {
+                0% { transform: translateX(-50%) scaleY(1) rotate(-1deg) scale(var(--flame-scale)); opacity: 0.9; }
+                20% { transform: translateX(-50%) scale(1.05, 0.95) rotate(1deg) scale(var(--flame-scale)); opacity: 1; }
+                40% { transform: translateX(-50%) scale(0.98, 1.02) rotate(-2deg) scale(var(--flame-scale)); opacity: 0.85; }
+                60% { transform: translateX(-50%) scale(1.02, 0.98) rotate(2deg) scale(var(--flame-scale)); opacity: 1; }
+                80% { transform: translateX(-50%) scaleY(0.95) rotate(-1deg) scale(var(--flame-scale)); opacity: 0.9; }
+                100% { transform: translateX(-50%) scaleY(1) rotate(-1deg) scale(var(--flame-scale)); opacity: 0.9; }
+            }
+            @keyframes glow-pulse {
+                0% { transform: translate(-50%, -50%) scale(var(--glow-scale)); opacity: var(--glow-opacity); }
+                100% { transform: translate(-50%, -50%) scale(calc(var(--glow-scale) * 1.3)); opacity: calc(var(--glow-opacity) * 1.5); }
+            }
+            .wax {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: linear-gradient(to top, rgba(191, 140, 242, 0.8), rgba(191, 140, 242, 0.5));
+                animation: burn-down-wax var(--animation-duration) linear forwards;
+                border-radius: 0 0 10px 10px;
+                box-shadow: inset 0px 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            @keyframes burn-down-wax {
+                from { height: 0%; }
+                to { height: 100%; }
+            }
+            @keyframes burn-down-flame {
+                0% { --flame-scale: 1; --glow-scale: 1; --glow-opacity: 0.4; }
+                95% { --flame-scale: 0.1; --glow-scale: 0.1; --glow-opacity: 0.1; opacity: 1; }
+                100% { --flame-scale: 0; --glow-scale: 0; --glow-opacity: 0; opacity: 0; }
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#bf8cf2",
+                        "secondary": "#fde2a3",
+                        "accent": "#ffc2d4",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#191121",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    keyframes: {
+                        bounce: {
+                            '0%, 100%': { transform: 'translateY(-5%)', animationTimingFunction: 'cubic-bezier(0.8, 0, 1, 1)' },
+                            '50%': { transform: 'translateY(0)', animationTimingFunction: 'cubic-bezier(0, 0, 0.2, 1)' },
+                        }
+                    },
+                    animation: {
+                        bounce: 'bounce 1s infinite',
+                    }
+                },
+            },
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
